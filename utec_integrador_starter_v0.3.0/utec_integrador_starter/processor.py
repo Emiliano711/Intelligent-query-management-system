@@ -83,5 +83,6 @@ def procesar_consultas(questions):
         awnser = http_client.call_n8n(webhook_url, question)
 
 
+#Prueba webhook --> Funciona, recibe consulta falta continuar implementacion
 consultas_pendientes = recorrer_consultas()
 procesar_consultas(consultas_pendientes)
