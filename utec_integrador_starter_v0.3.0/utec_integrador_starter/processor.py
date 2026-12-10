@@ -77,11 +77,38 @@ def recorrer_consultas():
     return pendientes
 
 
-def procesar_consultas(questions):
-    """Envía consultas pendientes a n8n"""
-    for question in questions:
-        awnser = http_client.call_n8n(webhook_url, question)
+def guardar_estados(states):
+    """Esta funcion se encargara de guardar el diccionario de estados en formato JSON"""
 
+    with open(state_file, "w", encoding="utf-8") as archivo:
+        json.dump(states, archivo, ensure_ascii=False, indent=4)
+
+
+def procesar_consultas(questions):
+    """Envía consultas pendientes a n8n y guarda el resultado obtenido"""
+
+    states = cargar_estados()
+
+    for question in questions:
+        try:
+            answer = http_client.call_n8n(webhook_url, question)
+
+            states[answer["id"]] = answer
+
+            print(f"Consulta {question['id']} procesada correctamente")
+
+
+
+        except http_client.WebhookError as error:
+            states[question["id"]] = {
+                "id": question["id"],
+                "status": "error",
+                "reason": str(error)
+            }
+
+            print(f"Error al procesar {question['id']}: {error}")
+
+        guardar_estados(states)
 
 #Prueba webhook --> Funciona, recibe consulta falta continuar implementacion
 consultas_pendientes = recorrer_consultas()
