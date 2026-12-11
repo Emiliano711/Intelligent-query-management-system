@@ -8,15 +8,9 @@ import http_client
 
 
 def cargar_configuracion():
-    """Función creada para cargar las rutas de archivos utilizados por el programa."""
+    """Funcion creada para cargar las rutas de archivos utilizados por el programa"""
 
-    # Obtener la ubicación de la carpeta donde está processor.py
-    base_dir = Path(__file__).resolve().parent
-
-    # Construir la ruta al archivo de configuración
-    ruta_config = base_dir / "config.example.json"
-
-    with open(ruta_config, "r", encoding="utf-8") as archivo:
+    with open("config.example.json", "r", encoding="utf-8") as archivo:
         config = json.load(archivo)
 
     return config
