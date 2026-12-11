@@ -93,6 +93,8 @@ def procesar_consultas(questions):
         try:
             answer = http_client.call_n8n(webhook_url, question)
 
+            answer = answer["output"]
+
             states[answer["id"]] = answer
 
             print(f"Consulta {question['id']} procesada correctamente")
