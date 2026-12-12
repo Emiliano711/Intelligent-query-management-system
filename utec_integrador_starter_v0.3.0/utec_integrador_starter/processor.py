@@ -15,7 +15,6 @@ def cargar_configuracion():
 
     # Construir la ruta al archivo de configuración
     ruta_config = base_dir / "config.example.json"
-
     with open(ruta_config, "r", encoding="utf-8") as archivo:
         config = json.load(archivo)
 
@@ -34,9 +33,14 @@ def cargar_estados():
 
     if not Path(state_file).exists():
         return {}
-
-    with open(state_file, "r", encoding="utf-8") as files:
-        states = json.load(files)
+    
+    states = []
+    try:
+        with open(state_file, "r", encoding="utf-8") as files:
+            states = json.load(files)
+    except json.JSONDecodeError as a:
+        print("El archivo está corrupto, se debe revisar para poder continuar.")
+        return None
 
     return states
 
@@ -67,8 +71,9 @@ def recorrer_consultas():
 
     states = cargar_estados()
     questions = obtener_consultas()
-
     pendientes = []
+    if states is None:
+        return None, []
 
     for question in questions:
 
@@ -80,7 +85,7 @@ def recorrer_consultas():
 
         pendientes.append(question)
 
-    return pendientes
+    return states, pendientes
 
 
 def guardar_estados(states):
@@ -90,23 +95,18 @@ def guardar_estados(states):
         json.dump(states, archivo, ensure_ascii=False, indent=4)
 
 
-def procesar_consultas(questions):
+def procesar_consultas(questions, states):
     """Envía consultas pendientes a n8n y guarda el resultado obtenido"""
-
-    states = cargar_estados()
 
     for question in questions:
         try:
-            answer = http_client.call_n8n(webhook_url, question)
-
-            answer = answer["output"]
-
-            states[answer["id"]] = answer
-
-            print(f"Consulta {question['id']} procesada correctamente")
-
-
-
+            if not question["question"].strip():
+                print(f"La consulta: {question['id']} no será enviada porque está vacía")
+            else:
+                answer = http_client.call_n8n(webhook_url, question)
+                answer = answer["output"]
+                states[answer["id"]] = answer
+                print(f"Consulta {question['id']} procesada correctamente")
         except http_client.WebhookError as error:
             states[question["id"]] = {
                 "id": question["id"],
@@ -119,5 +119,6 @@ def procesar_consultas(questions):
         guardar_estados(states)
 
 #Prueba webhook --> Funciona, recibe consulta falta continuar implementacion
-consultas_pendientes = recorrer_consultas()
-procesar_consultas(consultas_pendientes)
+states, consultas_pendientes = recorrer_consultas()
+if (states is not None and len(consultas_pendientes) != 0):
+    procesar_consultas(consultas_pendientes, states)
