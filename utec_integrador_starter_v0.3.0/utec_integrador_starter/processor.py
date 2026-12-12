@@ -100,8 +100,11 @@ def procesar_consultas(questions, states):
 
     for question in questions:
         try:
-            if not question["question"].strip():
+            texto = question["question"]
+            if not texto.strip():
                 print(f"La consulta: {question['id']} no será enviada porque está vacía")
+            elif not validar_texto(texto):
+                print(f"La consulta: {question['id']} no será enviada porque el contenido no es válido.")
             else:
                 answer = http_client.call_n8n(webhook_url, question)
                 answer = answer["output"]
@@ -117,6 +120,29 @@ def procesar_consultas(questions, states):
             print(f"Error al procesar {question['id']}: {error}")
 
         guardar_estados(states)
+
+def validar_texto(texto):
+    if not texto or not texto.strip():
+        return False
+
+    """Solo permite letras, números, espacios y ¿?¡!"""
+    if not all(c.isalnum() or c.isspace() or c in "¿?¡!" for c in texto):
+        return False
+
+    palabras = texto.split()
+
+    """Rechaza 4 o más caracteres individuales consecutivos"""
+    consecutivas = 0
+
+    for palabra in palabras:
+        if len(palabra) == 1 and palabra.isalpha():
+            consecutivas += 1
+            if consecutivas >= 4:
+                return False
+        else:
+            consecutivas = 0
+
+    return True
 
 #Prueba webhook --> Funciona, recibe consulta falta continuar implementacion
 states, consultas_pendientes = recorrer_consultas()
