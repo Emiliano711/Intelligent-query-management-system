@@ -8,7 +8,7 @@ Indiquen versión del modelo y n8n, fecha, comando, copia de datos y cómo repet
 
 | Caso o identificador | Entrada o condición | Comportamiento esperado antes de ejecutar | Resultado observado | Fuentes y evidencia | Conclusión y acción |
 |---|---|---|---|---|---|
-| Completar | | | | | |
+| CP_01 | Se cuenta con al menos un archivo .txt dentro del directorio inbox, cuyo contenido incluye una consulta válida | El sistema debe leer el archivo, utilizar su nombre como identificador y generar el objeto JSON correspondiente. La consulta debe enviarse a n8n y obtener una respuesta que cumpla con el contrato establecido. Finalmente, el resultado debe guardarse correctamente en states.json, junto con los campos y estados correspondientes | Se observa el correcto procesamiento del archivo .txt ademas de la creacion del del objeto json con la metadata esperada | ... | El sistema cumple con el comportamiento esperado para el escenario positivo, en el que se proporciona una consulta válida y se completa correctamente su procesamiento y persistencia |
 
 ## Comparación de una mejora
 
