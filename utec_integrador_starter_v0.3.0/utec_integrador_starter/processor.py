@@ -6,6 +6,51 @@ import json
 from pathlib import Path
 import http_client
 
+import re
+
+
+def validar_consulta(texto):
+    """Valida que una consulta tenga un formato de texto aceptable."""
+
+    texto = texto.strip()
+
+    # Validar que no esté vacía
+    if not texto:
+        return False, "La consulta está vacía."
+
+    # Validar longitud mínima
+    if len(texto) < 8:
+        return False, "La consulta es demasiado corta."
+
+    # Validar longitud máxima
+    if len(texto) > 500:
+        return False, "La consulta supera el límite de 500 caracteres."
+
+    # Verificar que contenga letras
+    if not re.search(r"[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]", texto):
+        return False, "La consulta debe contener letras."
+
+    # Verificar que solo contenga caracteres permitidos
+    if not all(c.isalnum() or c.isspace() or c in "¿?¡!.,;:-" for c in texto):
+        return False, "La consulta contiene caracteres no permitidos."
+
+    # Obtener las palabras del texto
+    palabras = re.findall(r"\b[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+\b", texto)
+
+    # Validar cantidad mínima de palabras
+    if len(palabras) < 3:
+        return False, "La consulta debe contener al menos tres palabras."
+
+    # Detectar repetición excesiva de caracteres
+    if re.search(r"(.)\1{4,}", texto, re.IGNORECASE):
+        return False, "La consulta contiene caracteres repetidos excesivamente."
+
+    # Detectar texto compuesto únicamente por caracteres repetidos
+    if len(set(texto.replace(" ", ""))) <= 2:
+        return False, "La consulta no contiene suficiente variedad de caracteres."
+
+    return True, None
+
 
 def cargar_configuracion():
     """Función creada para cargar las rutas de archivos utilizados por el programa."""
@@ -34,7 +79,7 @@ def cargar_estados():
     if not Path(state_file).exists():
         return {}
     
-    states = []
+    states = {}
     try:
         with open(state_file, "r", encoding="utf-8") as files:
             states = json.load(files)
@@ -96,21 +141,36 @@ def guardar_estados(states):
 
 
 def procesar_consultas(questions, states):
-    """Envía consultas pendientes a n8n y guarda el resultado obtenido"""
+    """Envía consultas válidas a n8n y guarda sus resultados."""
 
     for question in questions:
         try:
+
             texto = question["question"]
-            if not texto.strip():
-                print(f"La consulta: {question['id']} no será enviada porque está vacía")
-            elif not validar_texto(texto):
-                print(f"La consulta: {question['id']} no será enviada porque el contenido no es válido.")
+
+            # Validar consulta antes de enviarla
+            es_valida, motivo = validar_consulta(texto)
+
+            if not es_valida:
+                states[question["id"]] = {
+                    "id": question["id"],
+                    "status": "needs_review",
+                    "answer": None,
+                    "reason": motivo
+                }
+
+                print(f"Consulta {question['id']} rechazada: {motivo}")
+
             else:
                 answer = http_client.call_n8n(webhook_url, question)
                 answer = answer["output"]
+
                 states[answer["id"]] = answer
+
                 print(f"Consulta {question['id']} procesada correctamente")
+
         except http_client.WebhookError as error:
+
             states[question["id"]] = {
                 "id": question["id"],
                 "status": "error",
