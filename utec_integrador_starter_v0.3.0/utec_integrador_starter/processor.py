@@ -97,6 +97,9 @@ def obtener_consultas():
 
     files = list(inbox_dir.glob("*.txt"))
 
+    if not files :
+        return questions, "El directorio inbox no contiene archivos .txt para procesar."
+
     for file in files:
         id_question = file.stem
 
@@ -108,17 +111,22 @@ def obtener_consultas():
             "question": question
         })
 
-    return questions
+    return questions, None
 
 
 def recorrer_consultas():
     """Obtiene los estados sin resolver y las consultas no procesadas para enviarlos n8n"""
 
     states = cargar_estados()
-    questions = obtener_consultas()
+    questions, mensaje = obtener_consultas()
     pendientes = []
+    
     if states is None:
         return None, []
+
+    if mensaje:
+        print(mensaje)
+        return states, []
 
     for question in questions:
 
