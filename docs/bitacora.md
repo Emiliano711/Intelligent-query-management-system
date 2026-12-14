@@ -44,3 +44,6 @@ Luego de comprobar el funcionamiento de la integración entre n8n y Python, se i
 Se implementaron validaciones adicionales en el procesamiento de las consultas. Se agregó un control para evitar que se envíen solicitudes vacías al webhook de n8n y se incorporó una validación para detectar archivos corruptos. En estos casos, el sistema informa del problema y evita realizar modificaciones sobre el archivo afectado.
 
 Además, se implementó una validación básica del contenido de las consultas, verificando que el texto contenga caracteres permitidos (alfanuméricos y signos de puntuación admitidos), con el objetivo de evitar el ingreso de caracteres no válidos.
+
+### 13/12/26
+Se empezó a trabajar sobre la presentación final del proyecto. También se añadieron nuevos carácteres permitidos en la función de validar texto.
