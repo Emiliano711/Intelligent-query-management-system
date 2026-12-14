@@ -194,7 +194,7 @@ def validar_texto(texto):
         return False
 
     """Solo permite letras, números, espacios y ¿?¡!"""
-    if not all(c.isalnum() or c.isspace() or c in "¿?¡!" for c in texto):
+    if not all(c.isalnum() or c.isspace() or c in "¿?¡!.,%" for c in texto):
         return False
 
     palabras = texto.split()
