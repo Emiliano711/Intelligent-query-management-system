@@ -41,9 +41,16 @@ Se realizaron pruebas para comprobar que el workflow respondiera correctamente a
 Luego de comprobar el funcionamiento de la integración entre n8n y Python, se implementó la función `guardar_estados`, cuya finalidad es persistir las respuestas recibidas desde n8n, respetando el formato especificado, en el archivo `state.json`, ubicado en el directorio `data`.
 
 ### 12/12/26
+
 Se implementaron validaciones adicionales en el procesamiento de las consultas. Se agregó un control para evitar que se envíen solicitudes vacías al webhook de n8n y se incorporó una validación para detectar archivos corruptos. En estos casos, el sistema informa del problema y evita realizar modificaciones sobre el archivo afectado.
 
 Además, se implementó una validación básica del contenido de las consultas, verificando que el texto contenga caracteres permitidos (alfanuméricos y signos de puntuación admitidos), con el objetivo de evitar el ingreso de caracteres no válidos.
 
 ### 13/12/26
-Se empezó a trabajar sobre la presentación final del proyecto. También se añadieron nuevos carácteres permitidos en la función de validar texto.
+
+Se empezó a trabajar sobre la presentación final del proyecto. También se añadieron nuevos caracteres permitidos en la función de validar texto.
+
+### 14/12/26
+
+Se trabajó en los detalles finales de la solución, tanto Python como n8n.
+Así como en la preparación de la presentación para exponer en clase y la grabación de una demo.

@@ -5,9 +5,28 @@ leer y procesar los archivos de consultas y sus respuestas."""
 import json
 from pathlib import Path
 import http_client
-
 import re
 
+
+def cargar_configuracion():
+    """Función creada para cargar las rutas de archivos utilizados por el programa."""
+
+    # Obtener la ubicación de la carpeta donde está processor.py
+    base_dir = Path(__file__).resolve().parent
+
+    # Construir la ruta al archivo de configuración
+    ruta_config = base_dir / "config.example.json"
+    with open(ruta_config, "r", encoding="utf-8") as archivo:
+        config = json.load(archivo)
+
+    return config
+
+
+configuracion = cargar_configuracion()
+
+webhook_url = configuracion["webhook_url"]
+state_file = Path(configuracion["state_file"])
+inbox_dir = Path(configuracion["inbox_dir"])
 
 def validar_consulta(texto):
     """Valida que una consulta tenga un formato de texto aceptable."""
@@ -50,27 +69,6 @@ def validar_consulta(texto):
         return False, "La consulta no contiene suficiente variedad de caracteres."
 
     return True, None
-
-
-def cargar_configuracion():
-    """Función creada para cargar las rutas de archivos utilizados por el programa."""
-
-    # Obtener la ubicación de la carpeta donde está processor.py
-    base_dir = Path(__file__).resolve().parent
-
-    # Construir la ruta al archivo de configuración
-    ruta_config = base_dir / "config.example.json"
-    with open(ruta_config, "r", encoding="utf-8") as archivo:
-        config = json.load(archivo)
-
-    return config
-
-
-configuracion = cargar_configuracion()
-
-webhook_url = configuracion["webhook_url"]
-state_file = Path(configuracion["state_file"])
-inbox_dir = Path(configuracion["inbox_dir"])
 
 
 def cargar_estados():
@@ -153,51 +151,40 @@ def validar_respuesta(answer):
     """Valida que la respuesta de n8n cumpla con el contrato."""
     
 
-    #Valido que sea formato diccionario
     if not isinstance(answer, dict):
         raise ValueError("La respuesta recibida no es un objeto JSON")
 
-    #Campos validos en la respuesta
     campos = ["id", "category", "status", "answer", "reason", "sources"]
 
-    #Comprobar campos
     if not all(campo in answer for campo in campos):
         raise ValueError("La respuesta no contiene la totalidad de los campos obligatorios")
 
-    #Comprobar tipo de dato en category
     if not isinstance(answer["category"], str):
         raise ValueError("El campo category debe ser de tipo string")
 
     categorias_validas = ["institucion", "cursos",  "inscripciones", "horarios",
                           "calendario", "certificaciones", "fuera_de_alcance"]
 
-    #Comprobar que el valor de category sea valido
     if  answer["category"] not in categorias_validas:
         raise ValueError("El campo category contiene un valor no permitido")
 
     estados_validos = ["resolved", "needs_review"]
 
-    #Comprobar estado valido
     if answer["status"] not in estados_validos:
         raise ValueError("El campo status contiene un valor no permitido")
 
-    #Comprobar tipo de dato en answer
     if answer["answer"] is not None and not isinstance(answer["answer"], str):
         raise ValueError("El campo answer debe ser de tipo string o None")
 
-    #Comprobar tipo de dato en reason
     if answer["reason"] is not None and not isinstance(answer["reason"], str):
         raise ValueError("El campo reason debe ser de tipo string o None")
 
-     #Comprobar tipo de dato en source
     if not isinstance(answer["sources"], list):
         raise ValueError("El campo sources debe ser una lista")
 
-    #Comprobar que los valores de source sean validos
     if not all(source in categorias_validas for source in answer["sources"]):
         raise ValueError("El campo sources contiene categorías no válidas")
 
-    #Comprobar que no se dupliquen categoryas en source
     if len(answer["sources"]) != len(set(answer["sources"])):
         raise ValueError("El campo sources contiene categorías duplicadas")
 
@@ -257,30 +244,7 @@ def procesar_consultas(questions, states):
         guardar_estados(states)
 
 
-def validar_texto(texto):
-    if not texto or not texto.strip():
-        return False
-
-    #Solo permite letras, números, espacios y ¿?¡!
-    if not all(c.isalnum() or c.isspace() or c in "¿?¡!.,%" for c in texto):
-        return False
-
-    palabras = texto.split()
-
-    #Rechaza 4 o más caracteres individuales consecutivos
-    consecutivas = 0
-
-    for palabra in palabras:
-        if len(palabra) == 1 and palabra.isalpha():
-            consecutivas += 1
-            if consecutivas >= 4:
-                return False
-        else:
-            consecutivas = 0
-
-    return True
-
-#Prueba webhook --> Funciona, recibe consulta falta continuar implementacion
-states, consultas_pendientes = recorrer_consultas()
-if (states is not None and len(consultas_pendientes) != 0):
-    procesar_consultas(consultas_pendientes, states)
+if __name__ == "__main__":
+    states, consultas_pendientes = recorrer_consultas()
+    if (states is not None and len(consultas_pendientes) != 0):
+        procesar_consultas(consultas_pendientes, states)
