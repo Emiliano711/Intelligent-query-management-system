@@ -1,0 +1,72 @@
+{
+    "consulta_001": {
+        "id": "consulta_001",
+        "category": "cursos",
+        "status": "resolved",
+        "answer": "No, el curso de Programación Inicial no requiere conocimientos previos de programación.",
+        "reason": null,
+        "sources": [
+            "cursos"
+        ]
+    },
+    "consulta_002": {
+        "id": "consulta_002",
+        "category": "calendario",
+        "status": "resolved",
+        "answer": "El grupo de Programación Inicial que comienza el 9 de marzo de 2027 se dicta los martes y jueves de 19:00 a 21:00, hora de Uruguay.",
+        "reason": null,
+        "sources": [
+            "calendario"
+        ]
+    },
+    "consulta_003": {
+        "id": "consulta_003",
+        "category": "inscripciones",
+        "status": "resolved",
+        "answer": "Para inscribirse se requiere tener al menos 16 años, informar una dirección de correo y completar los datos solicitados en el formulario electrónico disponible durante el periodo anunciado.",
+        "reason": null,
+        "sources": [
+            "inscripciones"
+        ]
+    },
+    "consulta_004": {
+        "id": "consulta_004",
+        "category": "cursos",
+        "status": "resolved",
+        "answer": "Programación Inicial es gratuito.",
+        "reason": null,
+        "sources": [
+            "cursos"
+        ]
+    },
+    "consulta_005": {
+        "id": "consulta_005",
+        "category": "certificaciones",
+        "status": "resolved",
+        "answer": "Para obtener la constancia digital de participación, se debe completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. La misma se envía en formato PDF dentro de las dos semanas siguientes a la finalización del curso.",
+        "reason": null,
+        "sources": [
+            "certificaciones"
+        ]
+    },
+    "consulta_006": {
+        "id": "consulta_006",
+        "category": "institucion",
+        "status": "resolved",
+        "answer": "La atención administrativa del Centro Horizonte se realiza exclusivamente por correo electrónico a consultas@centrohorizonte.example. La organización no cuenta con una sede de atención al público.",
+        "reason": null,
+        "sources": [
+            "institucion"
+        ]
+    },
+    "consulta_007": {
+        "id": "consulta_007",
+        "status": "error",
+        "reason": "El Webhook devolvió HTTP 500"
+    },
+    "consulta_008": {
+        "id": "consulta_008",
+        "status": "error",
+        "reason": "El Webhook devolvió HTTP 500"
+    }
+}
