@@ -51,4 +51,10 @@ Detectar respuestas incorrectas que anteriormente podían ser aceptadas por el p
 
 ## Limitaciones
 
-Distingan problemas técnicos, respuestas no fundamentadas y decisiones de derivación incorrectas.
+1. Dependencia de servicios externos: el procesamiento de consultas depende de la disponibilidad del servicio n8n y del proveedor del modelo de inteligencia artificial Gemini. Si alguno no está disponible, la consulta se registra con estado error.
+
+2. Alcance de la base de conocimiento: las respuestas están limitadas a la información disponible en los documentos de conocimiento. El sistema no puede garantizar respuestas correctas sobre temas que no estén contemplados en esa información.
+
+3. Variabilidad de las respuestas generadas: al utilizar un modelo de inteligencia artificial generativa, una misma consulta podría producir respuestas con diferencias en su redacción o nivel de detalle.
+
+4. Procesamiento basado en archivos: el sistema utiliza archivos .txt como mecanismo de entrada. No cuenta con una interfaz gráfica para que los usuarios ingresen consultas directamente.

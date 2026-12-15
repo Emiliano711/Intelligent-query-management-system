@@ -31,7 +31,7 @@ def validar_consulta(texto):
         return False, "La consulta debe contener letras."
 
     # Verificar que solo contenga caracteres permitidos
-    if not all(c.isalnum() or c.isspace() or c in "¿?¡!.,;:-" for c in texto):
+    if not all(c.isalnum() or c.isspace() or c in "¿?¡!.,;:-%" for c in texto):
         return False, "La consulta contiene caracteres no permitidos."
 
     # Obtener las palabras del texto
@@ -80,10 +80,11 @@ def cargar_estados():
         return {}
     
     states = {}
+
     try:
         with open(state_file, "r", encoding="utf-8") as files:
             states = json.load(files)
-    except json.JSONDecodeError as a:
+    except json.JSONDecodeError:
         print("El archivo está corrupto, se debe revisar para poder continuar.")
         return None
 
@@ -260,13 +261,13 @@ def validar_texto(texto):
     if not texto or not texto.strip():
         return False
 
-    """Solo permite letras, números, espacios y ¿?¡!"""
+    #Solo permite letras, números, espacios y ¿?¡!
     if not all(c.isalnum() or c.isspace() or c in "¿?¡!.,%" for c in texto):
         return False
 
     palabras = texto.split()
 
-    """Rechaza 4 o más caracteres individuales consecutivos"""
+    #Rechaza 4 o más caracteres individuales consecutivos
     consecutivas = 0
 
     for palabra in palabras:
