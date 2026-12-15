@@ -148,6 +148,61 @@ def guardar_estados(states):
         json.dump(states, archivo, ensure_ascii=False, indent=4)
 
 
+def validar_respuesta(answer):
+    """Valida que la respuesta de n8n cumpla con el contrato."""
+    
+
+    #Valido que sea formato diccionario
+    if not isinstance(answer, dict):
+        raise ValueError("La respuesta recibida no es un objeto JSON")
+
+    #Campos validos en la respuesta
+    campos = ["id", "category", "status", "answer", "reason", "sources"]
+
+    #Comprobar campos
+    if not all(campo in answer for campo in campos):
+        raise ValueError("La respuesta no contiene la totalidad de los campos obligatorios")
+
+    #Comprobar tipo de dato en category
+    if not isinstance(answer["category"], str):
+        raise ValueError("El campo category debe ser de tipo string")
+
+    categorias_validas = ["institucion", "cursos",  "inscripciones", "horarios",
+                          "calendario", "certificaciones", "fuera_de_alcance"]
+
+    #Comprobar que el valor de category sea valido
+    if  answer["category"] not in categorias_validas:
+        raise ValueError("El campo category contiene un valor no permitido")
+
+    estados_validos = ["resolved", "needs_review"]
+
+    #Comprobar estado valido
+    if answer["status"] not in estados_validos:
+        raise ValueError("El campo status contiene un valor no permitido")
+
+    #Comprobar tipo de dato en answer
+    if answer["answer"] is not None and not isinstance(answer["answer"], str):
+        raise ValueError("El campo answer debe ser de tipo string o None")
+
+    #Comprobar tipo de dato en reason
+    if answer["reason"] is not None and not isinstance(answer["reason"], str):
+        raise ValueError("El campo reason debe ser de tipo string o None")
+
+     #Comprobar tipo de dato en source
+    if not isinstance(answer["sources"], list):
+        raise ValueError("El campo sources debe ser una lista")
+
+    #Comprobar que los valores de source sean validos
+    if not all(source in categorias_validas for source in answer["sources"]):
+        raise ValueError("El campo sources contiene categorías no válidas")
+
+    #Comprobar que no se dupliquen categoryas en source
+    if len(answer["sources"]) != len(set(answer["sources"])):
+        raise ValueError("El campo sources contiene categorías duplicadas")
+
+    return True
+
+
 def procesar_consultas(questions, states):
     """Envía consultas válidas a n8n y guarda sus resultados."""
 
@@ -171,7 +226,8 @@ def procesar_consultas(questions, states):
 
             else:
                 answer = http_client.call_n8n(webhook_url, question)
-                answer = answer["output"]
+
+                validar_respuesta(answer)
 
                 states[answer["id"]] = answer
 
@@ -187,7 +243,18 @@ def procesar_consultas(questions, states):
 
             print(f"Error al procesar {question['id']}: {error}")
 
+        except ValueError as error:
+
+            states[question["id"]] = {
+                "id": question["id"],
+                "status": "error",
+                "reason": str(error)
+            }
+
+            print(f"Error al validar respuesta de {question['id']}: {error}")
+
         guardar_estados(states)
+
 
 def validar_texto(texto):
     if not texto or not texto.strip():
